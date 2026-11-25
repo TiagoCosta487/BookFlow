@@ -6,6 +6,8 @@ Este repositório destina-se ao desenvolvimento do projeto final da unidade curr
 
 O projeto tem como objetivo aplicar os principais conceitos de programação orientada a objetos através do desenvolvimento de um sistema funcional, composto por diferentes classes e respetivas interações.
 
+**Dia Final do Projeto c/ Apresentação: 11 de Janeiro (c/ possibilidade de ser dia 20)**
+
 ## Objetivos
 
 - Aplicar os princípios fundamentais da programação orientada a objetos.
