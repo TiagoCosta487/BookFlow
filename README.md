@@ -8,6 +8,12 @@ O projeto tem como objetivo aplicar os principais conceitos de programação ori
 
 **Dia Final do Projeto c/ Apresentação: 11 de Janeiro (c/ possibilidade de ser dia 20)**
 
+FAZER DIAGRAMA DE SEQUENCIAS + CLASSES, deste tipo (sequências):
+- Não obrigatório, mas recomendado
+ 
+- Professor vai fazer projeto de comboios/mobilidade e código correspondente vai ser enviado para GitHub para ajudar no próprio projeto
+ 
+
 ## Objetivos
 
 - Aplicar os princípios fundamentais da programação orientada a objetos.
