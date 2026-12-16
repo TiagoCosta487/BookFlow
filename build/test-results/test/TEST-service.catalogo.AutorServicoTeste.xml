@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="service.catalogo.AutorServicoTeste" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T15:44:28.442Z" hostname="LAPTOP-PRB3M0GP" time="0.092">
+  <properties/>
+  <testcase name="testarAdicionarAutor()" classname="service.catalogo.AutorServicoTeste" time="0.035"/>
+  <testcase name="testarRemoverAutor()" classname="service.catalogo.AutorServicoTeste" time="0.003"/>
+  <testcase name="testarListarAutores()" classname="service.catalogo.AutorServicoTeste" time="0.001"/>
+  <testcase name="testarImpedirIdentificadoresDuplicados()" classname="service.catalogo.AutorServicoTeste" time="0.003"/>
+  <testcase name="testarPesquisarPorId()" classname="service.catalogo.AutorServicoTeste" time="0.006"/>
+  <testcase name="testarPesquisarPorNome()" classname="service.catalogo.AutorServicoTeste" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
