@@ -12,171 +12,69 @@ FAZER DIAGRAMA DE SEQUENCIAS + CLASSES, deste tipo (sequências):
 - Não obrigatório, mas recomendado
  
 - Professor vai fazer projeto de comboios/mobilidade e código correspondente vai ser enviado para GitHub para ajudar no próprio projeto
- 
+ ------------------------------------------------
 
-## Objetivos
+# BookFlow
 
-- Aplicar os princípios fundamentais da programação orientada a objetos.
-- Desenvolver um sistema com pelo menos 20 classes contextualizadas.
-- Implementar mecanismos de interação com o utilizador.
-- Permitir a gestão e persistência de informação através de ficheiros ou acesso à internet.
-- Desenvolver uma aplicação funcional e organizada.
+**Sistema de Gestão de Bibliotecas**
 
-## Tecnologias e Ferramentas
+Projeto desenvolvido no âmbito da unidade curricular de **Introdução à Programação Orientada a Objetos (IPOO)**, utilizando Kotlin.
 
-- **Linguagem:** Kotlin
-- **IDE:** IntelliJ IDEA
-- **Modelação UML:** Draw.io
-- **Versionamento:** Git e GitHub
+## Objetivo
 
-## Organização do Repositório
+O BookFlow é uma aplicação desktop destinada à gestão das operações essenciais de uma biblioteca. Permite consultar o catálogo, gerir livros e leitores, controlar empréstimos e devoluções e administrar contas de funcionários.
 
-| Diretório | Conteúdo |
+O projeto procura aplicar os principais conceitos de programação orientada a objetos através de um sistema funcional, organizado e com persistência de dados.
+
+## Funcionalidades previstas
+
+- Autenticação e controlo de acesso por perfil.
+- Consulta e pesquisa do catálogo por título, autor ou género.
+- Gestão de livros e exemplares físicos.
+- Gestão de leitores.
+- Registo de empréstimos e devoluções.
+- Consulta de empréstimos ativos e histórico.
+- Identificação de empréstimos em atraso.
+- Gestão de contas de funcionários e permissões.
+
+## Regras principais
+
+- Prazo de empréstimo fixo de 14 dias.
+- Máximo de cinco empréstimos ativos por leitor.
+- Um exemplar só pode ter um empréstimo ativo de cada vez.
+- Não existem reservas, renovações ou multas.
+
+## Tecnologias
+
+| Tecnologia | Utilização |
 |---|---|
-| `docs/` | Documentação e requisitos |
-| `diagrams/` | Diagramas UML |
-| `src/` | Código-fonte |
-| `data/` | Dados e ficheiros utilizados pelo sistema |
+| Kotlin | Linguagem de programação |
+| Compose Desktop | Interface gráfica |
+| Gradle | Gestão do projeto e dependências |
+| JSON | Persistência de dados prevista |
+| Git e GitHub | Versionamento e alojamento do código |
+| IntelliJ IDEA | Ambiente de desenvolvimento |
+| Mermaid | Diagramas na documentação |
 
-## Estado do Projeto
+## Organização do repositório
 
-Atualmente, o projeto encontra-se na fase de preparação e planeamento. A definição do tema e o desenvolvimento específico do sistema serão realizados posteriormente.
+| Diretório / ficheiro | Conteúdo |
+|---|---|
+| `src/` | Código-fonte da aplicação Kotlin |
+| `data/` | Ficheiros utilizados para persistência dos dados |
+| `docs/` | Requisitos, enquadramento, modelação, arquitetura e testes |
+| `diagrams/` | Diagramas UML do projeto |
+| `README.md` | Apresentação e informação geral do projeto |
+
+## Estado do desenvolvimento
+
+O projeto encontra-se na fase de preparação e implementação inicial. A documentação, os requisitos e a modelação estão a ser organizados antes do desenvolvimento progressivo das classes e da interface gráfica.
+
+## Apresentação
+
+A apresentação final está prevista para **20 de janeiro**, com uma duração máxima aproximada de três minutos. A demonstração incidirá sobretudo no funcionamento da aplicação e na explicação dos principais elementos do código.
 
 ## Autoria
 
 Projeto académico desenvolvido no âmbito da unidade curricular de Introdução à Programação Orientada a Objetos.
-
-
----------------------------------------------------------------------------------------------------------
-
-## Plano de trabalho sugerido
-Esta seria a sequência que seguiria desde agora até à apresentação:
-
-**1. Preparação independente do tema**
-   Podes fazer agora
-   
-   - Criar repositório GitHub.
-   - Criar estrutura de pastas.
-   - Preparar modelos de documentação.
-   - Criar quadro de tarefas.
-   - Definir convenções de diagramas.
-     
-**2. Definição do projeto**
-   Após escolher o tema
-
-   - Identificar problema e objetivos.
-   - Definir âmbito e limitações.
-   - Identificar atores.
-   - Definir requisitos funcionais e não funcionais.
-   - Elaborar documento de requisitos.
-     
-**3. Modelação do sistema**
-
-   - Elaborar casos de uso.
-   - Identificar entidades.
-   - Definir relações entre classes.
-   - Construir diagrama de classes.
-   - Verificar se existem pelo menos 20 classes contextualizadas.
-     
-**4. Desenvolvimento Kotlin**
-
-   - Criar estrutura do projeto.
-   - Implementar classes.
-   - Implementar relações e comportamentos.
-   - Desenvolver interface de interação.
-   - Implementar leitura/escrita de ficheiros ou acesso à internet.
-     
-**5. Testes e conclusão**
-
-   - Testar operações CRUD.
-   - Verificar comunicação entre classes.
-   - Testar persistência dos dados.
-   - Corrigir erros.
-   - Preparar apresentação e demonstração.
-
-
-
-
-
-## Sugestões AI
-O que podes desenvolver antes de conhecer o tema?
-Eu dividiria o trabalho em cinco áreas.
-Área	O que podes fazer já?
--Organização	Criar repositório, pastas e documentação.
--Planeamento	Definir metodologia e etapas de desenvolvimento.
--Requisitos	Criar um modelo para documentar requisitos funcionais e não funcionais.
--Modelação	Preparar modelos de diagramas UML.
--Gestão	Criar tarefas, acompanhar progresso e registar decisões.
-
-Vamos por partes.
-A. Criar um modelo de documentação de requisitos
-Esta é provavelmente a parte mais importante, dado que a entrega parcial consiste precisamente no documento de requisitos.
-
-Podes criar um documento com esta estrutura:
-
-1. Introdução
-- Contextualização do problema.
-- Objetivo geral do sistema.
-- Objetivos específicos.
-- Âmbito do projeto.
-2. Descrição do sistema
-- Descrição geral.
-- Público-alvo.
-- Tipos de utilizadores.
-- Funcionalidades principais.
-- Limitações do sistema.
-3. Requisitos funcionais
-- RF01 – ...
-- RF02 – ...
-- RF03 – ...
-4. Requisitos não funcionais
-- RNF01 – Segurança.
-- RNF02 – Usabilidade.
-- RNF03 – Fiabilidade.
-- RNF04 – Persistência de dados.
-5. Casos de uso
-- Identificação dos atores.
-- Descrição dos casos de uso.
-- Diagramas UML.
-6. Modelação
-- Identificação das entidades.
-- Relações entre entidades.
-- Diagrama de classes preliminar.
-Naturalmente, os requisitos concretos só serão preenchidos depois de escolheres o tema.
-B. Preparar modelos de casos de uso
-Podes criar um ficheiro Draw.io com uma estrutura vazia para os futuros casos de uso.
-
-Por exemplo, independentemente do tema, é bastante provável que existam atores como:
-- Utilizador comum.
-- Administrador.
-- Funcionário/operador (dependendo do sistema).
-E operações transversais como:
-- Iniciar sessão.
-- Consultar informação.
-- Criar registos.
-- Atualizar registos.
-- Remover registos.
-- Terminar sessão.
-Não significa que todos estes casos de uso tenham de existir no teu projeto. São apenas pontos de partida.
-C. Preparar um modelo de diagrama de classes
-Ainda não podes definir as classes concretas, mas podes preparar o estilo e as convenções que vais utilizar.
-
-Recomendo que estabeleças desde já:
-- Atributos privados (-).
-- Métodos públicos (+).
-- Tipos de dados explícitos.
-- Identificação de classes abstratas.
-- Identificação de interfaces.
-- Cardinalidades nas associações.
-- Herança, composição e agregação quando aplicáveis.
-Podes também definir uma legenda de cores para distinguir categorias de classes, facilitando a leitura do diagrama.
-D. Preparar a gestão do projeto
-No GitHub, podes utilizar o separador Projects para criar um quadro de tarefas.
-
-
-
-Isto também te ajuda a demonstrar organização e evolução do trabalho através dos commits.
-
-
-
 

@@ -1,397 +1,400 @@
-# 4. Modelação Orientada a Objetos
+# 4. Modelação do Sistema
 
-## 4.1. Introdução
+## 4.1. Identificação das entidades e classes
 
-A modelação do BookFlow baseia-se nos requisitos funcionais e nas regras de negócio definidas para a aplicação.
+A modelação do BookFlow está organizada em três grupos:
 
-A solução utiliza classes organizadas em três grupos principais:
+- **Domínio:** classes que representam os elementos e conceitos da biblioteca.
+- **Persistência:** classes responsáveis por guardar, recuperar e organizar os dados.
+- **Serviços:** classes que implementam as operações e regras de negócio da aplicação.
 
-- Modelo de domínio: representa os elementos e entidades da biblioteca.
-- Repositórios e persistência: asseguram o armazenamento e recuperação dos dados.
-- Serviços: implementam as operações e regras de negócio da aplicação.
+A proposta inicial contempla 26 classes. A contagem considera classes concretas e abstratas utilizadas na estrutura da aplicação. Tipos enumerados de apoio, como estados e perfis, não estão incluídos nessa contagem.
 
-A arquitetura proposta contém 26 classes, procurando garantir que cada uma possui uma responsabilidade concreta e participa no funcionamento do sistema.
-
-## 4.2. Modelo de domínio
+## 4.2. Classes do domínio
 
 ### 1. Pessoa
 
-**Tipo:** Classe abstrata.
+**Tipo:** classe abstrata.
 
-**Responsabilidade:** Representar os dados comuns às pessoas registadas na aplicação.
+**Descrição:** representa a informação comum a todas as pessoas registadas no sistema. Serve de base à hierarquia de leitores e funcionários.
 
-**Atributos:**
-- `id`: identificador único.
-- `nome`: nome completo.
-- `email`: endereço de email.
-- `telefone`: contacto telefónico.
-- `ativo`: indica se a pessoa está ativa.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `pessoaId` | `Long` | Identificador único da pessoa. |
+| `nome` | `String` | Nome completo da pessoa. |
+| `contaId` | `Long` | Identificador da conta de acesso associada. |
+| `ativo` | `Boolean` | Indica se a pessoa está ativa no sistema. |
 
-**Métodos:**
-- `atualizarDados()`: atualiza os dados pessoais.
-- `ativar()`: ativa a pessoa.
-- `desativar()`: desativa a pessoa.
+**Responsabilidades:** disponibilizar os dados comuns às subclasses e permitir a identificação da pessoa associada a uma conta.
 
 ### 2. Leitor
 
-**Tipo:** Classe concreta, derivada de Pessoa.
+**Tipo:** classe concreta; herda de `Pessoa`.
 
-**Responsabilidade:** Representar os leitores registados na biblioteca.
+**Descrição:** representa uma pessoa registada na biblioteca que pode consultar o catálogo e requisitar livros.
 
-**Atributos:**
-- `dataRegisto`: data de registo na biblioteca.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `dataRegisto` | `LocalDate` | Data em que o leitor foi registado. |
+| `telefone` | `String?` | Contacto telefónico, quando fornecido. |
 
-**Métodos:**
-- `consultarHistorico()`: permite consultar o histórico de empréstimos.
-- `consultarEmprestimosAtivos()`: permite consultar os empréstimos ainda não devolvidos.
+**Responsabilidades:** representar o leitor e manter os seus dados específicos. As operações de empréstimo e consulta serão coordenadas pelos serviços correspondentes.
 
 ### 3. Funcionario
 
-**Tipo:** Classe abstrata, derivada de Pessoa.
+**Tipo:** classe abstrata; herda de `Pessoa`.
 
-**Responsabilidade:** Representar os funcionários que utilizam o sistema para administrar a biblioteca.
+**Descrição:** representa os funcionários da biblioteca e constitui a base das classes `Bibliotecario` e `Administrador`.
 
-**Atributos:**
-- `numeroFuncionario`: identificador interno do funcionário.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `codigoFuncionario` | `String` | Código interno de identificação do funcionário. |
+| `dataAdmissao` | `LocalDate` | Data de entrada na biblioteca. |
 
-**Métodos:**
-- `consultarDados()`: consulta os dados do funcionário.
+**Responsabilidades:** concentrar os dados comuns aos funcionários e permitir especializações de acordo com as suas funções.
 
 ### 4. Bibliotecario
 
-**Tipo:** Classe concreta, derivada de Funcionario.
+**Tipo:** classe concreta; herda de `Funcionario`.
 
-**Responsabilidade:** Representar o funcionário responsável pelas operações diárias da biblioteca.
+**Descrição:** representa o funcionário responsável pelas operações diárias da biblioteca.
 
-**Métodos:**
-- `gerirCatalogo()`: executa operações de gestão do catálogo.
-- `gerirLeitores()`: executa operações de gestão dos leitores.
-- `gerirEmprestimos()`: executa operações de empréstimo e devolução.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `turno` | `String?` | Turno habitual do bibliotecário, quando aplicável. |
+
+**Responsabilidades:** executar operações de gestão do catálogo, leitores, empréstimos e devoluções através dos serviços da aplicação.
 
 ### 5. Administrador
 
-**Tipo:** Classe concreta, derivada de Funcionario.
+**Tipo:** classe concreta; herda de `Funcionario`.
 
-**Responsabilidade:** Representar o administrador responsável pelas contas dos funcionários e respetivas permissões.
+**Descrição:** representa o funcionário com permissões administrativas sobre as contas dos restantes funcionários.
 
-**Métodos:**
-- `gerirContas()`: permite gerir as contas dos funcionários.
-- `atribuirPermissoes()`: permite atribuir perfis de acesso.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `nivelAcesso` | `String` | Identifica o nível de acesso administrativo. |
+
+**Responsabilidades:** gerir contas de funcionários e respetivas permissões através dos serviços administrativos.
 
 ### 6. Conta
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Guardar as informações necessárias à autenticação e autorização de cada utilizador.
+**Descrição:** representa as credenciais e as permissões de acesso de uma pessoa à aplicação.
 
-**Atributos:**
-- `id`: identificador único.
-- `nomeUtilizador`: nome utilizado no início de sessão.
-- `palavraPasseHash`: representação protegida da palavra-passe.
-- `perfil`: perfil de acesso associado à conta.
-- `ativa`: indica se a conta está ativa.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `contaId` | `Long` | Identificador único da conta. |
+| `email` | `String` | Endereço de email utilizado no acesso. |
+| `passwordHash` | `String` | Representação protegida da palavra-passe. |
+| `perfil` | `PerfilAcesso` | Perfil de acesso associado à conta. |
+| `ativa` | `Boolean` | Indica se a conta pode ser utilizada. |
+| `dataCriacao` | `LocalDateTime` | Data e hora de criação da conta. |
 
-**Métodos:**
-- `alterarPalavraPasse()`: atualiza a palavra-passe protegida.
-- `alterarPerfil()`: atualiza o perfil de acesso.
-- `desativar()`: desativa a conta.
+**Responsabilidades:** armazenar os dados de autenticação e o perfil que determina as permissões do utilizador. A palavra-passe nunca deverá ser guardada em texto simples.
 
 ### 7. Livro
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar um título existente no catálogo da biblioteca.
+**Descrição:** representa uma obra existente no catálogo da biblioteca, independentemente do número de exemplares físicos disponíveis.
 
-**Atributos:**
-- `id`: identificador único.
-- `titulo`: título do livro.
-- `isbn`: código ISBN.
-- `anoPublicacao`: ano de publicação.
-- `descricao`: breve descrição.
-- `ativo`: indica se o livro está ativo no catálogo.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `livroId` | `Long` | Identificador único do livro. |
+| `titulo` | `String` | Título da obra. |
+| `isbn` | `String?` | ISBN, quando disponível. |
+| `anoPublicacao` | `Int?` | Ano de publicação. |
+| `sinopse` | `String?` | Breve descrição do conteúdo. |
+| `generoId` | `Long` | Identificador do género literário. |
+| `autorIds` | `List<Long>` | Identificadores dos autores associados. |
+| `ativo` | `Boolean` | Indica se o livro está ativo no catálogo. |
 
-**Métodos:**
-- `atualizarDados()`: atualiza as informações do livro.
-- `desativar()`: desativa o livro.
+**Responsabilidades:** representar a obra e relacioná-la com os seus autores, género e exemplares físicos.
 
 ### 8. Autor
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar os autores associados aos livros.
+**Descrição:** representa o autor de uma ou mais obras presentes no catálogo.
 
-**Atributos:**
-- `id`: identificador único.
-- `nome`: nome do autor.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `autorId` | `Long` | Identificador único do autor. |
+| `nome` | `String` | Nome do autor. |
+| `nacionalidade` | `String?` | Nacionalidade, quando conhecida. |
 
-**Métodos:**
-- `atualizarNome()`: atualiza o nome do autor.
+**Responsabilidades:** disponibilizar informação sobre os autores e permitir a pesquisa de livros associados a cada um.
 
 ### 9. GeneroLiterario
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar os géneros literários utilizados na classificação dos livros.
+**Descrição:** representa uma categoria literária utilizada para classificar os livros.
 
-**Atributos:**
-- `id`: identificador único.
-- `designacao`: nome do género literário.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `generoId` | `Long` | Identificador único do género. |
+| `nome` | `String` | Nome do género literário. |
+| `descricao` | `String?` | Descrição opcional do género. |
 
-**Métodos:**
-- `atualizarDesignacao()`: atualiza a designação do género.
+**Responsabilidades:** organizar o catálogo por categorias e permitir a pesquisa de livros por género.
 
 ### 10. Exemplar
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar cada cópia física de um livro existente na biblioteca.
+**Descrição:** representa uma cópia física de um livro. Um livro pode estar associado a vários exemplares.
 
-**Atributos:**
-- `id`: identificador único.
-- `livroId`: identificador do livro correspondente.
-- `estado`: estado atual do exemplar.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `exemplarId` | `Long` | Identificador único do exemplar. |
+| `livroId` | `Long` | Identificador do livro a que pertence. |
+| `codigoBarras` | `String` | Código de identificação do exemplar. |
+| `estado` | `EstadoExemplar` | Estado atual do exemplar. |
+| `ativo` | `Boolean` | Indica se o exemplar está ativo na biblioteca. |
 
-**Métodos:**
-- `alterarEstado()`: atualiza o estado do exemplar.
-- `estaDisponivel()`: verifica se o exemplar pode ser emprestado.
-- `desativar()`: desativa o exemplar.
+**Responsabilidades:** identificar individualmente cada cópia física e permitir controlar a sua disponibilidade para empréstimo.
 
 ### 11. Emprestimo
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Registar a associação entre um leitor e um exemplar durante um empréstimo.
+**Descrição:** representa a associação entre um leitor e um exemplar durante um período de empréstimo.
 
-**Atributos:**
-- `id`: identificador único.
-- `leitorId`: identificador do leitor.
-- `exemplarId`: identificador do exemplar.
-- `dataEmprestimo`: data em que o empréstimo foi realizado.
-- `dataPrevistaDevolucao`: data limite para a devolução.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `emprestimoId` | `Long` | Identificador único do empréstimo. |
+| `leitorId` | `Long` | Identificador do leitor associado. |
+| `exemplarId` | `Long` | Identificador do exemplar emprestado. |
+| `dataEmprestimo` | `LocalDate` | Data em que o empréstimo foi realizado. |
+| `dataPrevistaDevolucao` | `LocalDate` | Data prevista para a devolução. |
+| `estado` | `EstadoEmprestimo` | Estado atual do empréstimo. |
 
-**Métodos:**
-- `calcularDataDevolucao()`: calcula o prazo de devolução, correspondente a 14 dias após o empréstimo.
-- `estaAtivo()`: verifica se o empréstimo ainda não foi devolvido.
-- `estaEmAtraso()`: verifica se a data prevista de devolução já passou.
+**Responsabilidades:** registar o empréstimo, manter as datas relevantes e permitir verificar se está ativo, concluído ou em atraso. A data prevista de devolução corresponde à data do empréstimo acrescida de 14 dias.
 
 ### 12. Devolucao
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar o registo da devolução de um exemplar emprestado.
+**Descrição:** representa o registo da devolução de um exemplar anteriormente emprestado.
 
-**Atributos:**
-- `id`: identificador único.
-- `emprestimoId`: identificador do empréstimo correspondente.
-- `dataDevolucao`: data efetiva da devolução.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `devolucaoId` | `Long` | Identificador único da devolução. |
+| `emprestimoId` | `Long` | Identificador do empréstimo concluído. |
+| `dataDevolucao` | `LocalDate` | Data em que o exemplar foi devolvido. |
+| `observacoes` | `String?` | Observações opcionais sobre a devolução. |
 
-**Métodos:**
-- `registar()`: regista a devolução do exemplar.
+**Responsabilidades:** registar a devolução e permitir atualizar o estado do empréstimo e a disponibilidade do exemplar.
 
 ### 13. Sessao
 
-**Tipo:** Classe concreta.
+**Tipo:** classe concreta.
 
-**Responsabilidade:** Representar a sessão do utilizador atualmente autenticado.
+**Descrição:** representa uma sessão de utilização da aplicação iniciada por uma conta autenticada.
 
-**Atributos:**
-- `contaAtual`: conta associada à sessão.
-- `dataInicio`: data e hora de início da sessão.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `sessaoId` | `String` | Identificador único da sessão. |
+| `contaId` | `Long` | Identificador da conta autenticada. |
+| `inicio` | `LocalDateTime` | Data e hora de início da sessão. |
+| `fim` | `LocalDateTime?` | Data e hora de encerramento, quando aplicável. |
 
-**Métodos:**
-- `iniciar()`: inicia a sessão.
-- `terminar()`: termina a sessão.
-- `estaAutenticada()`: verifica se existe uma sessão ativa.
+**Responsabilidades:** manter a informação necessária para identificar a conta atualmente autenticada e controlar o início e o fim da sessão.
 
-## 4.3. Repositórios e persistência
+## 4.3. Classes de persistência
 
-Os repositórios são responsáveis pelo acesso aos dados, evitando que os serviços tenham de lidar diretamente com a leitura e escrita de ficheiros.
+Estas classes separam o acesso aos dados da lógica de negócio. Os repositórios disponibilizam operações de consulta e alteração, enquanto `JsonFileStorage` centraliza a leitura e escrita dos ficheiros.
 
 ### 14. LivroRepository
 
-**Responsabilidade:** Gerir o armazenamento e consulta dos livros.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir os livros. |
 
-**Métodos:**
-- `guardar()`: guarda um livro.
-- `procurarPorId()`: procura um livro pelo identificador.
-- `listar()`: devolve os livros existentes.
-- `desativar()`: desativa um livro.
+**Responsabilidades:** guardar, consultar, atualizar e remover ou desativar livros.
 
 ### 15. ExemplarRepository
 
-**Responsabilidade:** Gerir os exemplares físicos associados aos livros.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir os exemplares. |
 
-**Métodos:**
-- `guardar()`: guarda um exemplar.
-- `listarPorLivro()`: consulta os exemplares de determinado livro.
-- `atualizar()`: atualiza os dados de um exemplar.
-- `desativar()`: desativa um exemplar.
+**Responsabilidades:** guardar e consultar exemplares, atualizar os seus estados e localizar exemplares associados a um livro.
 
 ### 16. LeitorRepository
 
-**Responsabilidade:** Gerir os dados dos leitores.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir os leitores. |
 
-**Métodos:**
-- `guardar()`: guarda um leitor.
-- `procurarPorId()`: procura um leitor.
-- `listar()`: devolve os leitores registados.
-- `atualizar()`: atualiza os dados de um leitor.
+**Responsabilidades:** guardar, consultar, atualizar e desativar leitores.
 
 ### 17. FuncionarioRepository
 
-**Responsabilidade:** Gerir os dados dos funcionários, incluindo bibliotecários e administradores.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir os funcionários. |
 
-**Métodos:**
-- `guardar()`: guarda um funcionário.
-- `procurarPorId()`: procura um funcionário.
-- `listar()`: devolve os funcionários registados.
-- `atualizar()`: atualiza os dados de um funcionário.
+**Responsabilidades:** guardar e consultar funcionários, incluindo bibliotecários e administradores.
 
 ### 18. ContaRepository
 
-**Responsabilidade:** Gerir as contas de acesso à aplicação.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir as contas. |
 
-**Métodos:**
-- `guardar()`: guarda uma conta.
-- `procurarPorUtilizador()`: procura uma conta através do nome de utilizador.
-- `listar()`: devolve as contas existentes.
-- `atualizar()`: atualiza os dados de uma conta.
+**Responsabilidades:** criar, consultar, atualizar e desativar contas, bem como localizar uma conta pelo email.
 
 ### 19. EmprestimoRepository
 
-**Responsabilidade:** Gerir o armazenamento e consulta dos empréstimos.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `storage` | `JsonFileStorage` | Componente utilizado para persistir os empréstimos. |
 
-**Métodos:**
-- `guardar()`: guarda um empréstimo.
-- `listarPorLeitor()`: consulta os empréstimos de um leitor.
-- `listarAtivos()`: consulta os empréstimos ainda ativos.
-- `atualizar()`: atualiza os dados de um empréstimo.
+**Responsabilidades:** guardar e consultar empréstimos, pesquisar os empréstimos de um leitor e obter os empréstimos ativos.
 
 ### 20. JsonFileStorage
 
-**Responsabilidade:** Assegurar a leitura e escrita de ficheiros JSON utilizados pela aplicação.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `diretorioDados` | `Path` | Localização dos ficheiros de dados da aplicação. |
 
-**Métodos:**
-- `lerFicheiro()`: lê o conteúdo de um ficheiro.
-- `escreverFicheiro()`: escreve conteúdo num ficheiro.
-- `existeFicheiro()`: verifica se determinado ficheiro existe.
+**Responsabilidades:** centralizar a leitura e escrita dos dados em formato JSON. A implementação deverá utilizar uma biblioteca de serialização compatível com Kotlin.
 
-## 4.4. Serviços
+## 4.4. Classes de serviços
 
-Os serviços concentram as operações da aplicação e aplicam as regras de negócio.
+Os serviços concentram as operações da aplicação e aplicam as regras de negócio. A interface gráfica deverá comunicar com estes serviços, em vez de alterar diretamente os dados guardados nos repositórios.
 
 ### 21. AutenticacaoService
 
-**Responsabilidade:** Gerir a autenticação dos utilizadores.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `contaRepository` | `ContaRepository` | Permite consultar e validar contas. |
 
-**Métodos:**
-- `autenticar()`: valida as credenciais e inicia uma sessão.
-- `terminarSessao()`: termina a sessão atual.
-- `verificarPermissao()`: verifica se o utilizador tem acesso a determinada operação.
+**Responsabilidades:** validar credenciais, iniciar sessões, terminar sessões e identificar o perfil do utilizador autenticado.
 
 ### 22. CatalogoService
 
-**Responsabilidade:** Gerir o catálogo e os respetivos exemplares.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `livroRepository` | `LivroRepository` | Acesso aos livros. |
+| `exemplarRepository` | `ExemplarRepository` | Acesso aos exemplares. |
 
-**Métodos:**
-- `adicionarLivro()`: regista um livro.
-- `atualizarLivro()`: atualiza os dados de um livro.
-- `desativarLivro()`: desativa um livro.
-- `pesquisarLivros()`: pesquisa livros por título, autor ou género.
-- `gerirExemplares()`: permite gerir os exemplares físicos.
+**Responsabilidades:** pesquisar livros por título, autor ou género, gerir o catálogo e consultar a disponibilidade dos exemplares.
 
 ### 23. LeitorService
 
-**Responsabilidade:** Gerir os leitores registados na biblioteca.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `leitorRepository` | `LeitorRepository` | Acesso aos leitores. |
+| `contaRepository` | `ContaRepository` | Criação e gestão da conta associada ao leitor. |
+| `emprestimoRepository` | `EmprestimoRepository` | Consulta dos empréstimos ativos do leitor. |
 
-**Métodos:**
-- `registarLeitor()`: cria um leitor e a respetiva conta de acesso.
-- `atualizarLeitor()`: atualiza os dados de um leitor.
-- `desativarLeitor()`: desativa um leitor, verificando se não possui empréstimos ativos.
+**Responsabilidades:** registar, consultar, atualizar e desativar leitores, respeitando as regras de negócio relativas às contas e aos empréstimos ativos.
 
 ### 24. EmprestimoService
 
-**Responsabilidade:** Gerir os empréstimos e as devoluções.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `emprestimoRepository` | `EmprestimoRepository` | Acesso aos empréstimos. |
+| `exemplarRepository` | `ExemplarRepository` | Verificação e atualização dos exemplares. |
+| `leitorRepository` | `LeitorRepository` | Validação do leitor. |
 
-**Métodos:**
-- `realizarEmprestimo()`: regista um empréstimo.
-- `registarDevolucao()`: regista a devolução de um exemplar.
-- `verificarDisponibilidade()`: verifica se um exemplar está disponível.
-- `validarLimiteEmprestimos()`: verifica se o leitor respeita o limite de cinco empréstimos ativos.
+**Responsabilidades:** registar empréstimos e devoluções, verificar disponibilidade, aplicar o limite de cinco empréstimos ativos e calcular o prazo fixo de 14 dias.
 
 ### 25. ContaService
 
-**Responsabilidade:** Gerir as contas dos funcionários e respetivas permissões.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `contaRepository` | `ContaRepository` | Acesso às contas. |
+| `funcionarioRepository` | `FuncionarioRepository` | Acesso aos funcionários. |
 
-**Métodos:**
-- `criarConta()`: cria uma conta de funcionário.
-- `atualizarConta()`: atualiza os dados de uma conta.
-- `desativarConta()`: desativa uma conta.
-- `atribuirPerfil()`: atribui um perfil de acesso.
+**Responsabilidades:** criar, consultar, atualizar e desativar contas de funcionários e gerir os respetivos perfis e permissões.
 
 ### 26. ConsultaService
 
-**Responsabilidade:** Centralizar as consultas de empréstimos e respetivo histórico.
+| Atributo | Tipo Kotlin | Descrição |
+|---|---|---|
+| `emprestimoRepository` | `EmprestimoRepository` | Consulta dos registos de empréstimo. |
+| `leitorRepository` | `LeitorRepository` | Consulta dos leitores. |
 
-**Métodos:**
-- `consultarHistorico()`: consulta o histórico de empréstimos.
-- `consultarEmprestimosAtivos()`: consulta os empréstimos ativos.
-- `identificarAtrasos()`: identifica empréstimos fora do prazo previsto.
+**Responsabilidades:** disponibilizar consultas de empréstimos ativos, históricos por leitor e identificação de empréstimos cuja data prevista de devolução já passou.
 
-## 4.5. Herança e polimorfismo
+## 4.5. Tipos enumerados de apoio
 
-O modelo utiliza herança para representar diferentes tipos de pessoas e funcionários.
+Os seguintes tipos enumerados permitem restringir os valores aceites em determinados atributos. São elementos auxiliares da modelação e não estão incluídos na contagem das 26 classes.
 
-A estrutura de herança proposta é:
+| Enumeração | Valores previstos | Utilização |
+|---|---|---|
+| `PerfilAcesso` | `LEITOR`, `BIBLIOTECARIO`, `ADMINISTRADOR` | Define o perfil de acesso de uma conta. |
+| `EstadoExemplar` | `DISPONIVEL`, `EMPRESTADO`, `INDISPONIVEL` | Representa o estado físico/operacional de um exemplar. |
+| `EstadoEmprestimo` | `ATIVO`, `CONCLUIDO`, `EM_ATRASO` | Representa o estado de um empréstimo. |
 
-- `Pessoa` é a classe abstrata principal.
+Um empréstimo em atraso continua a ser um empréstimo ativo até ser registada a devolução. A implementação deverá garantir esta distinção para não permitir que um exemplar em atraso seja emprestado novamente.
+
+## 4.6. Relações entre classes
+
+As relações principais previstas são:
+
+- `Pessoa` é a superclasse de `Leitor` e `Funcionario`.
+- `Funcionario` é a superclasse de `Bibliotecario` e `Administrador`.
+- Cada `Pessoa` está associada a uma `Conta`.
+- Um `Livro` pode possuir vários `Exemplar`.
+- Um `Livro` pode estar associado a vários `Autor`, e um `Autor` pode estar associado a vários livros.
+- Cada `Livro` pertence a um `GeneroLiterario`.
+- Um `Leitor` pode possuir vários `Emprestimo`.
+- Cada `Emprestimo` está associado a um único `Exemplar`.
+- Um `Emprestimo` pode originar uma `Devolucao`.
+- Uma `Sessao` está associada a uma `Conta`.
+- Os serviços utilizam os repositórios para executar operações sobre os dados.
+
+As relações entre objetos deverão ser implementadas preferencialmente através de identificadores (`Long` ou `String`), evitando referências circulares na serialização JSON.
+
+## 4.7. Aplicação dos conceitos de POO
+
+### Encapsulamento
+
+Os dados das classes deverão ser protegidos através de propriedades com visibilidade adequada. As alterações a informação sensível ou sujeita a regras de negócio serão realizadas através de métodos e serviços.
+
+### Abstração
+
+As classes `Pessoa` e `Funcionario` serão abstratas, representando conceitos gerais que não deverão ser instanciados diretamente.
+
+### Herança
+
+A hierarquia de pessoas permite reutilizar atributos e comportamentos comuns:
+
 - `Leitor` herda de `Pessoa`.
 - `Funcionario` herda de `Pessoa`.
 - `Bibliotecario` herda de `Funcionario`.
 - `Administrador` herda de `Funcionario`.
 
-Esta estrutura permite reutilizar os atributos e comportamentos comuns, evitando duplicação de código.
+### Polimorfismo
 
-O polimorfismo poderá ser aplicado através da utilização de referências do tipo `Pessoa` ou `Funcionario` para representar diferentes subclasses.
+As subclasses poderão redefinir comportamentos definidos nas respetivas superclasses. Por exemplo, um método comum de descrição do tipo de pessoa poderá apresentar resultados diferentes para leitores e funcionários.
 
-## 4.6. Associações entre classes
+O polimorfismo será demonstrado através de referências do tipo `Pessoa` ou `Funcionario` que possam representar objetos das respetivas subclasses.
 
-As principais relações identificadas são:
+### Separação de responsabilidades
 
-- Uma pessoa possui uma conta de acesso.
-- Um livro pode possuir vários exemplares físicos.
-- Um livro pode estar associado a vários autores.
-- Cada livro pertence a um género literário.
-- Um leitor pode realizar vários empréstimos ao longo do tempo.
-- Um exemplar pode participar em vários empréstimos ao longo do tempo, mas apenas num empréstimo ativo de cada vez.
-- Um empréstimo pode ter zero ou uma devolução registada.
-- Uma sessão está associada à conta autenticada.
-- Os serviços utilizam os repositórios para aceder aos dados.
-- Os repositórios utilizam o sistema de armazenamento JSON.
+A lógica de negócio ficará concentrada nos serviços, o acesso aos dados nos repositórios e a apresentação na interface Compose Desktop. Esta organização evita que a interface fique responsável por validar diretamente todas as regras da biblioteca.
 
-## 4.7. Regras de implementação
+## 4.8. Diagrama de Classes
 
-Durante a implementação, deverão ser respeitadas as seguintes condições:
+O diagrama UML encontra-se em `diagrams/classes/diagrama-classes.md`.
 
-1. Não permitir empréstimos de exemplares indisponíveis.
-2. Não permitir mais de cinco empréstimos ativos por leitor.
-3. Calcular automaticamente o prazo de devolução de 14 dias.
-4. Não permitir empréstimos a leitores desativados.
-5. Não permitir desativar leitores com empréstimos ativos.
-6. Não permitir desativar livros ou exemplares com empréstimos ativos.
-7. Atualizar o estado do exemplar após empréstimos e devoluções.
-8. Impedir que leitores consultem informação pertencente a outros leitores.
-9. Garantir que as alterações são guardadas na persistência de dados.
+O diagrama apresenta a hierarquia de herança, as principais associações entre entidades e a separação entre domínio, persistência e serviços. As tabelas deste documento constituem a descrição detalhada dos atributos e responsabilidades de cada classe.
 
-## 4.8. Contagem de classes
+## 4.9. Notas de implementação
 
-| Grupo | Número de classes |
-|---|---:|
-| Modelo de domínio | 13 |
-| Repositórios e persistência | 7 |
-| Serviços | 6 |
-| **Total** | **26** |
+A modelação é uma proposta inicial e será refinada durante a implementação. Em particular:
 
-As classes abstratas também são classes efetivas do modelo. Enumeradores, interfaces e outros tipos auxiliares não são utilizados para atingir o número mínimo exigido.
-
-A implementação deverá garantir que todas as classes têm uma responsabilidade concreta e são efetivamente utilizadas pela aplicação.
+- A associação entre `Pessoa` e `Conta` deverá ser consistente e única.
+- A criação de um leitor deverá criar também a respetiva conta.
+- A conta deverá guardar apenas o hash da palavra-passe.
+- O estado de disponibilidade de um exemplar deverá ser atualizado em conjunto com o registo de empréstimos e devoluções.
+- A validação das regras de negócio deverá ocorrer nos serviços, e não depender apenas da interface.
+- A persistência deverá guardar os dados necessários para recuperar o estado da aplicação após o seu encerramento.
