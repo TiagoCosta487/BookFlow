@@ -1,5 +1,75 @@
 # Projeto Final — Introdução à Programação Orientada a Objetos
 
+## Fases do Projeto a correr
+
+**Fase 1 — Concluir a lógica da aplicação**
+Em progresso
+Já temos três serviços:
+- LivroServico
+- AutorServico
+- GeneroLiterarioServico
+Ainda vamos desenvolver serviços para:
+- Exemplares;
+- Empréstimos;
+- Devoluções;
+- Contas e sessões;
+- Pessoas e funcionários, conforme as operações necessárias.
+  
+  Objetivo: todas as operações principais da biblioteca funcionarem sem interface gráfica.
+  **Fase 2 — Persistência de dados**
+  Por desenvolver
+  Fazer com que os dados não desapareçam quando fechamos a aplicação.
+- Integrar os serviços com JsonFileStorage.
+- Guardar livros, autores, leitores e empréstimos.
+- Carregar automaticamente os dados ao iniciar.
+- Testar a leitura e escrita dos ficheiros JSON.
+  
+  Objetivo: a aplicação conservar os dados entre utilizações.
+  **Fase 3 — Regras de negócio**
+  Por desenvolver
+  Implementar as regras que fazem uma biblioteca funcionar:
+- Verificar disponibilidade de exemplares.
+- Registar empréstimos.
+- Registar devoluções.
+- Controlar prazos e estados.
+- Impedir operações inválidas.
+  
+  Objetivo: garantir que o sistema respeita as regras da biblioteca.
+  **Fase 4 — Interface gráfica**
+  Por desenvolver
+  Aqui começa a parte visual com Compose Desktop.
+- Ecrã inicial.
+- Navegação lateral ou menus.
+- Catálogo de livros.
+- Gestão de autores e géneros.
+- Gestão de leitores.
+- Área de empréstimos e devoluções.
+- Formulários para adicionar e editar informação.
+  
+  Objetivo: conseguir utilizar a aplicação visualmente, sem recorrer ao código.
+  **Fase 5 — Testes e aperfeiçoamento**
+  Por desenvolver
+- Testes de integração entre serviços e armazenamento.
+- Testes das regras de negócio.
+- Tratamento de erros e validação de formulários.
+- Melhorias de usabilidade e apresentação.
+  
+  Objetivo: garantir que a aplicação funciona corretamente em situações reais.
+  **Fase 6 — Finalização**
+  Por desenvolver
+- Rever a estrutura do projeto.
+- Atualizar documentação.
+- Preparar versão executável.
+- Rever o README e o GitHub.
+  
+  Objetivo: ter uma versão final pronta a utilizar e apresentar.
+
+
+
+
+
+
+
 ## Sobre o Projeto
 
 Este repositório destina-se ao desenvolvimento do projeto final da unidade curricular de Introdução à Programação Orientada a Objetos (IPOO), utilizando a linguagem Kotlin.
