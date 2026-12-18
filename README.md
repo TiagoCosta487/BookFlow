@@ -16,6 +16,7 @@ Ainda vamos desenvolver serviços para:
 - Pessoas e funcionários, conforme as operações necessárias.
   
   Objetivo: todas as operações principais da biblioteca funcionarem sem interface gráfica.
+  
   **Fase 2 — Persistência de dados**
   Por desenvolver
   Fazer com que os dados não desapareçam quando fechamos a aplicação.
@@ -25,6 +26,7 @@ Ainda vamos desenvolver serviços para:
 - Testar a leitura e escrita dos ficheiros JSON.
   
   Objetivo: a aplicação conservar os dados entre utilizações.
+  
   **Fase 3 — Regras de negócio**
   Por desenvolver
   Implementar as regras que fazem uma biblioteca funcionar:
@@ -35,6 +37,7 @@ Ainda vamos desenvolver serviços para:
 - Impedir operações inválidas.
   
   Objetivo: garantir que o sistema respeita as regras da biblioteca.
+  
   **Fase 4 — Interface gráfica**
   Por desenvolver
   Aqui começa a parte visual com Compose Desktop.
@@ -47,6 +50,7 @@ Ainda vamos desenvolver serviços para:
 - Formulários para adicionar e editar informação.
   
   Objetivo: conseguir utilizar a aplicação visualmente, sem recorrer ao código.
+  
   **Fase 5 — Testes e aperfeiçoamento**
   Por desenvolver
 - Testes de integração entre serviços e armazenamento.
@@ -55,6 +59,7 @@ Ainda vamos desenvolver serviços para:
 - Melhorias de usabilidade e apresentação.
   
   Objetivo: garantir que a aplicação funciona corretamente em situações reais.
+  
   **Fase 6 — Finalização**
   Por desenvolver
 - Rever a estrutura do projeto.
