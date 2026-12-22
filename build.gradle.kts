@@ -14,10 +14,9 @@ repositories {
     mavenCentral()
 }
 
-
-
 dependencies {
     implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.2.20")
@@ -28,8 +27,6 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
-
-
 
 kotlin {
     jvmToolchain(21)
