@@ -1,15 +1,14 @@
 package domain.pessoas
 
+import kotlinx.serialization.Serializable
 
+@Serializable
 abstract class Pessoa(
     val pessoaId: Long,
     val nome: String,
     val contaId: Long,
-    ativo: Boolean = true
+    var ativo: Boolean = true
 ) {
-    var ativo: Boolean = ativo
-        private set
-
     fun desativar() {
         ativo = false
     }

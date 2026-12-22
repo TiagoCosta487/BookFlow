@@ -1,14 +1,24 @@
 package domain.pessoas
 
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
+import serialization.LocalDateSerializer
 
+@Serializable
 class Leitor(
-    pessoaId: Long,
-    nome: String,
-    contaId: Long,
+    val pessoaId: Long,
+    val nome: String,
+    val contaId: Long,
+    @Serializable(with = LocalDateSerializer::class)
     val dataRegisto: LocalDate,
     val telefone: String? = null,
-    ativo: Boolean = true
-) : Pessoa(pessoaId, nome, contaId, ativo)
+    var ativo: Boolean = true
+) {
+    fun desativar() {
+        ativo = false
+    }
 
-
+    fun ativar() {
+        ativo = true
+    }
+}
