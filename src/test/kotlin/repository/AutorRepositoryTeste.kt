@@ -9,6 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import org.junit.jupiter.api.io.TempDir
+import repository.catalogo.AutorRepository
 
 class AutorRepositoryTeste {
 

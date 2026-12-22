@@ -1,7 +1,8 @@
-package repository
+package repository.catalogo
 
 import domain.catalogo.Livro
 import kotlinx.serialization.builtins.ListSerializer
+import repository.JsonFileStorage
 
 class LivroRepository(
     private val armazenamento: JsonFileStorage = JsonFileStorage()
