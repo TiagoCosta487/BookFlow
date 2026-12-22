@@ -1,0 +1,124 @@
+﻿Folder PATH listing for volume OS
+Volume serial number is 785F-8449
+C:\USERS\TIAGO\ONEDRIVE\AMBIENTE DE TRABALHO\BOOKFLOW\SRC
+|   .gitkeep
+|   
++---main
+|   \---kotlin
+|       |   Main.kt
+|       |   
+|       +---domain
+|       |   +---catalogo
+|       |   |       Autor.kt
+|       |   |       GeneroLiterario.kt
+|       |   |       Livro.kt
+|       |   |       
+|       |   +---contas
+|       |   |       Conta.kt
+|       |   |       PerfilAcesso.kt
+|       |   |       Sessao.kt
+|       |   |       
+|       |   +---emprestimos
+|       |   |       Devolucao.kt
+|       |   |       Emprestimo.kt
+|       |   |       EstadoEmprestimo.kt
+|       |   |       EstadoExemplar.kt
+|       |   |       Exemplar.kt
+|       |   |       
+|       |   \---pessoas
+|       |           Administrador.kt
+|       |           Bibliotecario.kt
+|       |           Funcionario.kt
+|       |           Leitor.kt
+|       |           Pessoa.kt
+|       |           
+|       +---repository
+|       |   |   JsonFileStorage.kt
+|       |   |   
+|       |   +---catalogo
+|       |   |       AutorRepository.kt
+|       |   |       GeneroLiterarioRepository.kt
+|       |   |       LivroRepository.kt
+|       |   |       
+|       |   +---contas
+|       |   |       ContaDados.kt
+|       |   |       ContaRepository.kt
+|       |   |       SessaoDados.kt
+|       |   |       SessaoRepository.kt
+|       |   |       
+|       |   +---emprestimos
+|       |   |       DevolucaoRepository.kt
+|       |   |       EmprestimoDados.kt
+|       |   |       EmprestimoRepository.kt
+|       |   |       ExemplarDados.kt
+|       |   |       ExemplarRepository.kt
+|       |   |       
+|       |   \---pessoas
+|       |           FuncionarioDados.kt
+|       |           FuncionarioRepository.kt
+|       |           LeitorRepository.kt
+|       |           
+|       +---serialization
+|       |       DateTimeSerializers.kt
+|       |       
+|       \---service
+|           +---catalogo
+|           |       AutorServico.kt
+|           |       GeneroLiterarioServico.kt
+|           |       LivroServico.kt
+|           |       
+|           +---contas
+|           |       ContaServico.kt
+|           |       SessaoServico.kt
+|           |       
+|           +---emprestimos
+|           |       DevolucaoServico.kt
+|           |       EmprestimoServico.kt
+|           |       ExemplarServico.kt
+|           |       
+|           \---pessoas
+|                   FuncionarioServico.kt
+|                   LeitorServico.kt
+|                   
+\---test
+    \---kotlin
+        +---repository
+        |   |   AutorRepositoryTeste.kt
+        |   |   ExemplarRepositoryTeste.kt
+        |   |   GeneroLiterarioRepositoryTeste.kt
+        |   |   JsonFileStorageTeste.kt
+        |   |   LivroRepositoryTeste.kt
+        |   |   PersistenciaIntegracaoTeste.kt
+        |   |   
+        |   +---contas
+        |   |       ContaRepositoryTeste.kt
+        |   |       SessaoRepositoryTeste.kt
+        |   |       
+        |   +---emprestimos
+        |   |       DevolucaoRepositoryTeste.kt
+        |   |       EmprestimoRepositoryTeste.kt
+        |   |       
+        |   \---pessoas
+        |           FuncionarioRepositoryTeste.kt
+        |           LeitorRepositoryTeste.kt
+        |           
+        \---service
+            +---catalogo
+            |       AutorServicoTeste.kt
+            |       CatalogoIntegracaoTeste.kt
+            |       GeneroLiterarioServicoTeste.kt
+            |       LivroServicoTeste.kt
+            |       
+            +---contas
+            |       ContaServicoTeste.kt
+            |       SessaoServicoTeste.kt
+            |       
+            +---emprestimos
+            |       DevolucaoServicoTeste.kt
+            |       EmprestimoServicoTeste.kt
+            |       ExemplarServicoTeste.kt
+            |       
+            \---pessoas
+                    FuncionarioServicoTeste.kt
+                    LeitorServicoTeste.kt
+                    

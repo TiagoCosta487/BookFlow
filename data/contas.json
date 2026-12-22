@@ -1,0 +1,10 @@
+[
+    {
+        "contaId": 1,
+        "email": "leitor@bookflow.pt",
+        "passwordHash": "hash123",
+        "perfil": "LEITOR",
+        "ativa": true,
+        "dataCriacao": "2026-12-22T18:37:17.717083300"
+    }
+]

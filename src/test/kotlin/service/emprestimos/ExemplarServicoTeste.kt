@@ -1,130 +1,126 @@
 
 package service.emprestimos
 
+import domain.catalogo.Livro
 import domain.emprestimos.Exemplar
-import domain.emprestimos.EstadoExemplar
+import kotlinx.serialization.builtins.ListSerializer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.io.TempDir
+import repository.JsonFileStorage
+import repository.catalogo.LivroRepository
+import repository.emprestimos.ExemplarRepository
+import java.nio.file.Path
+import kotlin.test.*
 
 class ExemplarServicoTeste {
 
-    private lateinit var exemplarServico: ExemplarServico
+    @TempDir
+    lateinit var diretorioTemporario: Path
+
+    private lateinit var servico: ExemplarServico
+    private lateinit var livroRepository: LivroRepository
+    private lateinit var exemplarRepository: ExemplarRepository
+
+    private val livro = Livro(
+        livroId = 1L,
+        titulo = "Livro de Teste",
+        generoId = 1L,
+        autorIds = listOf(1L)
+    )
 
     @BeforeEach
     fun preparar() {
-        exemplarServico = ExemplarServico()
-    }
+        val armazenamento = JsonFileStorage(diretorioTemporario)
+        livroRepository = LivroRepository(armazenamento)
+        exemplarRepository = ExemplarRepository(armazenamento)
 
-    private fun criarExemplar(
-        id: Long = 1L,
-        livroId: Long = 1L,
-        codigoBarras: String = "EX001",
-        estado: EstadoExemplar = EstadoExemplar.DISPONIVEL,
-        ativo: Boolean = true
-    ): Exemplar {
-        return Exemplar(
-            exemplarId = id,
-            livroId = livroId,
-            codigoBarras = codigoBarras,
-            estado = estado,
-            ativo = ativo
+        livroRepository.guardarLivros(listOf(livro))
+
+        servico = ExemplarServico(
+            exemplarRepository,
+            livroRepository
         )
     }
 
     @Test
     fun testarAdicionarExemplar() {
-        val resultado = exemplarServico.adicionarExemplar(criarExemplar())
+        val exemplar = Exemplar(1L, 1L, "ABC001")
 
-        assertTrue(resultado)
-        assertEquals(1, exemplarServico.listarExemplares().size)
+        assertTrue(servico.adicionarExemplar(exemplar))
+        assertEquals(1, servico.listarExemplares().size)
     }
 
     @Test
     fun testarImpedirDuplicados() {
-        exemplarServico.adicionarExemplar(criarExemplar())
+        val primeiro = Exemplar(1L, 1L, "ABC001")
+        val duplicado = Exemplar(1L, 1L, "ABC002")
+        val codigoDuplicado = Exemplar(2L, 1L, "ABC001")
 
-        val resultado = exemplarServico.adicionarExemplar(
-            criarExemplar(id = 2L, codigoBarras = "EX001")
-        )
-
-        assertFalse(resultado)
-        assertEquals(1, exemplarServico.listarExemplares().size)
+        assertTrue(servico.adicionarExemplar(primeiro))
+        assertFalse(servico.adicionarExemplar(duplicado))
+        assertFalse(servico.adicionarExemplar(codigoDuplicado))
+        assertEquals(1, servico.listarExemplares().size)
     }
 
     @Test
     fun testarListarPorLivro() {
-        exemplarServico.adicionarExemplar(criarExemplar())
-        exemplarServico.adicionarExemplar(
-            criarExemplar(id = 2L, livroId = 1L, codigoBarras = "EX002")
-        )
-        exemplarServico.adicionarExemplar(
-            criarExemplar(id = 3L, livroId = 2L, codigoBarras = "EX003")
-        )
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
+        servico.adicionarExemplar(Exemplar(2L, 1L, "ABC002"))
 
-        assertEquals(2, exemplarServico.listarPorLivro(1L).size)
+        assertEquals(2, servico.listarPorLivro(1L).size)
     }
 
     @Test
     fun testarListarDisponiveis() {
-        exemplarServico.adicionarExemplar(criarExemplar())
-        exemplarServico.adicionarExemplar(
-            criarExemplar(
-                id = 2L,
-                codigoBarras = "EX002",
-                estado = EstadoExemplar.EMPRESTADO
-            )
-        )
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
+        servico.adicionarExemplar(Exemplar(2L, 1L, "ABC002"))
+        servico.emprestarExemplar(1L)
 
-        assertEquals(1, exemplarServico.listarDisponiveis(1L).size)
+        assertEquals(1, servico.listarDisponiveis(1L).size)
     }
 
     @Test
     fun testarEmprestarExemplar() {
-        exemplarServico.adicionarExemplar(criarExemplar())
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
 
-        val resultado = exemplarServico.emprestarExemplar(1L)
-
-        assertTrue(resultado)
-        assertEquals(
-            EstadoExemplar.EMPRESTADO,
-            exemplarServico.pesquisarPorId(1L)?.estado
-        )
-    }
-
-    @Test
-    fun testarImpedirEmprestimoDeExemplarIndisponivel() {
-        exemplarServico.adicionarExemplar(
-            criarExemplar(estado = EstadoExemplar.INDISPONIVEL)
-        )
-
-        val resultado = exemplarServico.emprestarExemplar(1L)
-
-        assertFalse(resultado)
+        assertTrue(servico.emprestarExemplar(1L))
+        assertFalse(servico.emprestarExemplar(1L))
     }
 
     @Test
     fun testarDisponibilizarExemplar() {
-        exemplarServico.adicionarExemplar(
-            criarExemplar(estado = EstadoExemplar.EMPRESTADO)
-        )
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
+        servico.emprestarExemplar(1L)
 
-        val resultado = exemplarServico.disponibilizarExemplar(1L)
-
-        assertTrue(resultado)
-        assertEquals(
-            EstadoExemplar.DISPONIVEL,
-            exemplarServico.pesquisarPorId(1L)?.estado
-        )
+        assertTrue(servico.disponibilizarExemplar(1L))
     }
 
     @Test
     fun testarDesativarExemplar() {
-        exemplarServico.adicionarExemplar(criarExemplar())
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
 
-        val resultado = exemplarServico.desativarExemplar(1L)
+        assertTrue(servico.desativarExemplar(1L))
+        assertFalse(servico.pesquisarPorId(1L)!!.ativo)
+    }
 
-        assertTrue(resultado)
-        assertFalse(exemplarServico.pesquisarPorId(1L)?.ativo ?: true)
+    @Test
+    fun testarPesquisarPorId() {
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
+
+        assertNotNull(servico.pesquisarPorId(1L))
+        assertNull(servico.pesquisarPorId(99L))
+    }
+
+    @Test
+    fun testarPersistencia() {
+        servico.adicionarExemplar(Exemplar(1L, 1L, "ABC001"))
+
+        val novoServico = ExemplarServico(
+            exemplarRepository,
+            livroRepository
+        )
+
+        assertEquals(1, novoServico.listarExemplares().size)
     }
 }

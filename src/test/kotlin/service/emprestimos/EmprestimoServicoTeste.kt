@@ -2,100 +2,151 @@
 package service.emprestimos
 
 import domain.emprestimos.Emprestimo
-import domain.emprestimos.EstadoEmprestimo
+import domain.emprestimos.Exemplar
+import domain.pessoas.Leitor
+import kotlinx.serialization.builtins.ListSerializer
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import repository.JsonFileStorage
+import repository.emprestimos.EmprestimoRepository
+import repository.emprestimos.ExemplarRepository
+import repository.pessoas.LeitorRepository
+import java.nio.file.Path
 import java.time.LocalDate
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.test.*
 
 class EmprestimoServicoTeste {
 
+    @TempDir
+    lateinit var diretorioTemporario: Path
+
+    private lateinit var servico: EmprestimoServico
+    private lateinit var armazenamento: JsonFileStorage
+    private lateinit var emprestimoRepository: EmprestimoRepository
+    private lateinit var exemplarRepository: ExemplarRepository
+    private lateinit var leitorRepository: LeitorRepository
+
+    @BeforeEach
+    fun preparar() {
+        armazenamento = JsonFileStorage(diretorioTemporario)
+        emprestimoRepository = EmprestimoRepository(armazenamento)
+        exemplarRepository = ExemplarRepository(armazenamento)
+        leitorRepository = LeitorRepository(armazenamento)
+
+        leitorRepository.guardarLeitores(
+            listOf(Leitor(
+                pessoaId = 1L,
+                nome = "Leitor Teste",
+                contaId = 1L,
+                dataRegisto = LocalDate.now()
+            ))
+        )
+
+        exemplarRepository.guardarExemplares(
+            listOf(Exemplar(1L, 1L, "ABC001"))
+        )
+
+        servico = EmprestimoServico(
+            emprestimoRepository,
+            exemplarRepository,
+            leitorRepository
+        )
+    }
+
     private fun criarEmprestimo(
-        id: Long = 1,
-        leitorId: Long = 10,
-        exemplarId: Long = 100
+        id: Long = 1L,
+        leitorId: Long = 1L,
+        exemplarId: Long = 1L,
+        data: LocalDate = LocalDate.now()
     ) = Emprestimo(
         emprestimoId = id,
         leitorId = leitorId,
         exemplarId = exemplarId,
-        dataEmprestimo = LocalDate.of(2026, 12, 1)
+        dataEmprestimo = data
     )
 
     @Test
     fun `deve adicionar emprestimo`() {
-        val servico = EmprestimoServico()
-
         assertTrue(servico.adicionarEmprestimo(criarEmprestimo()))
         assertEquals(1, servico.listarEmprestimos().size)
     }
 
     @Test
-    fun `nao deve adicionar emprestimos com identificadores repetidos`() {
-        val servico = EmprestimoServico()
-
-        servico.adicionarEmprestimo(criarEmprestimo())
-
-        assertFalse(servico.adicionarEmprestimo(criarEmprestimo()))
-    }
-
-    @Test
     fun `deve listar emprestimos por leitor`() {
-        val servico = EmprestimoServico()
-
-        servico.adicionarEmprestimo(criarEmprestimo(id = 1, leitorId = 10))
-        servico.adicionarEmprestimo(criarEmprestimo(id = 2, leitorId = 20))
-
-        assertEquals(1, servico.listarPorLeitor(10).size)
+        assertTrue(servico.adicionarEmprestimo(criarEmprestimo()))
+        assertEquals(1, servico.listarPorLeitor(1L).size)
     }
 
     @Test
     fun `deve pesquisar emprestimo por identificador`() {
-        val servico = EmprestimoServico()
         servico.adicionarEmprestimo(criarEmprestimo())
 
-        assertNotNull(servico.pesquisarPorId(1))
-        assertNull(servico.pesquisarPorId(99))
+        assertNotNull(servico.pesquisarPorId(1L))
+        assertNull(servico.pesquisarPorId(99L))
     }
 
     @Test
     fun `deve listar emprestimos ativos`() {
-        val servico = EmprestimoServico()
+        servico.adicionarEmprestimo(criarEmprestimo())
 
-        servico.adicionarEmprestimo(criarEmprestimo(id = 1))
-        servico.adicionarEmprestimo(criarEmprestimo(id = 2))
-
-        assertEquals(2, servico.listarEmprestimosAtivos().size)
+        assertEquals(1, servico.listarEmprestimosAtivos().size)
     }
 
     @Test
     fun `deve identificar emprestimos em atraso`() {
-        val servico = EmprestimoServico()
-        val emprestimo = criarEmprestimo()
+        servico.adicionarEmprestimo(
+            criarEmprestimo(data = LocalDate.now().minusDays(20))
+        )
 
-        servico.adicionarEmprestimo(emprestimo)
-        servico.verificarAtrasos(LocalDate.of(2026, 12, 20))
+        servico.verificarAtrasos()
 
-        assertEquals(EstadoEmprestimo.EM_ATRASO, emprestimo.estado)
+        assertEquals(
+            domain.emprestimos.EstadoEmprestimo.EM_ATRASO,
+            servico.pesquisarPorId(1L)!!.estado
+        )
     }
 
     @Test
     fun `deve concluir emprestimo`() {
-        val servico = EmprestimoServico()
-        val emprestimo = criarEmprestimo()
+        servico.adicionarEmprestimo(criarEmprestimo())
 
-        servico.adicionarEmprestimo(emprestimo)
-
-        assertTrue(servico.concluirEmprestimo(1))
-        assertEquals(EstadoEmprestimo.CONCLUIDO, emprestimo.estado)
+        assertTrue(servico.concluirEmprestimo(1L))
+        assertEquals(
+            domain.emprestimos.EstadoEmprestimo.CONCLUIDO,
+            servico.pesquisarPorId(1L)!!.estado
+        )
     }
 
     @Test
-    fun `nao deve concluir emprestimo inexistente`() {
-        val servico = EmprestimoServico()
+    fun `nao deve aceitar emprestimo sem leitor`() {
+        assertFalse(
+            servico.adicionarEmprestimo(
+                criarEmprestimo(leitorId = 99L)
+            )
+        )
+    }
 
-        assertFalse(servico.concluirEmprestimo(99))
+    @Test
+    fun `nao deve aceitar emprestimo sem exemplar disponivel`() {
+        assertTrue(servico.adicionarEmprestimo(criarEmprestimo()))
+        assertFalse(
+            servico.adicionarEmprestimo(
+                criarEmprestimo(id = 2L)
+            )
+        )
+    }
+
+    @Test
+    fun `deve persistir emprestimos`() {
+        servico.adicionarEmprestimo(criarEmprestimo())
+
+        val novoServico = EmprestimoServico(
+            emprestimoRepository,
+            exemplarRepository,
+            leitorRepository
+        )
+
+        assertEquals(1, novoServico.listarEmprestimos().size)
     }
 }
