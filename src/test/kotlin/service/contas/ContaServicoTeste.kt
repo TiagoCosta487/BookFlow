@@ -1,16 +1,27 @@
-
 package service.contas
 
 import domain.contas.Conta
 import domain.contas.PerfilAcesso
+import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.io.TempDir
+import repository.JsonFileStorage
+import repository.contas.ContaRepository
 
 class ContaServicoTeste {
+
+    @TempDir
+    lateinit var diretorioTemporario: Path
+
+    private fun criarServico() =
+        ContaServico(
+            ContaRepository(JsonFileStorage(diretorioTemporario))
+        )
 
     private fun criarConta(
         id: Long = 1,
@@ -25,7 +36,7 @@ class ContaServicoTeste {
 
     @Test
     fun `deve adicionar conta`() {
-        val servico = ContaServico()
+        val servico = criarServico()
 
         assertTrue(servico.adicionarConta(criarConta()))
         assertEquals(1, servico.listarContas().size)
@@ -33,7 +44,7 @@ class ContaServicoTeste {
 
     @Test
     fun `nao deve adicionar contas com identificadores repetidos`() {
-        val servico = ContaServico()
+        val servico = criarServico()
 
         servico.adicionarConta(criarConta())
 
@@ -42,7 +53,7 @@ class ContaServicoTeste {
 
     @Test
     fun `nao deve adicionar contas com emails repetidos`() {
-        val servico = ContaServico()
+        val servico = criarServico()
 
         servico.adicionarConta(criarConta())
 
@@ -55,7 +66,7 @@ class ContaServicoTeste {
 
     @Test
     fun `deve pesquisar conta por email`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
 
         assertNotNull(servico.pesquisarPorEmail("LEITOR@BOOKFLOW.PT"))
@@ -64,7 +75,7 @@ class ContaServicoTeste {
 
     @Test
     fun `deve pesquisar conta por identificador`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
 
         assertNotNull(servico.pesquisarPorId(1))
@@ -73,7 +84,7 @@ class ContaServicoTeste {
 
     @Test
     fun `deve autenticar conta com credenciais corretas`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
 
         assertNotNull(servico.autenticar("leitor@bookflow.pt", "hash123"))
@@ -81,7 +92,7 @@ class ContaServicoTeste {
 
     @Test
     fun `nao deve autenticar conta com hash incorreto`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
 
         assertNull(servico.autenticar("leitor@bookflow.pt", "hasherrado"))
@@ -89,7 +100,7 @@ class ContaServicoTeste {
 
     @Test
     fun `nao deve autenticar conta desativada`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
         servico.desativarConta(1)
 
@@ -98,7 +109,7 @@ class ContaServicoTeste {
 
     @Test
     fun `deve ativar e desativar conta`() {
-        val servico = ContaServico()
+        val servico = criarServico()
         servico.adicionarConta(criarConta())
 
         assertTrue(servico.desativarConta(1))

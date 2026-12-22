@@ -1,4 +1,4 @@
-package repository
+package repository.catalogo
 
 import domain.catalogo.Autor
 import java.nio.file.Path
@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import org.junit.jupiter.api.io.TempDir
-import repository.catalogo.AutorRepository
+import repository.JsonFileStorage
 
 class AutorRepositoryTeste {
 

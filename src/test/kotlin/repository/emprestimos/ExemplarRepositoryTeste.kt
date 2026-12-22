@@ -1,5 +1,4 @@
-
-package repository
+package repository.emprestimos
 
 import domain.emprestimos.Exemplar
 import domain.emprestimos.EstadoExemplar
@@ -11,7 +10,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
-import repository.emprestimos.ExemplarRepository
+import repository.JsonFileStorage
 
 class ExemplarRepositoryTeste {
 
