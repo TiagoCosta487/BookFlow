@@ -2,17 +2,37 @@
 package service.catalogo
 
 import domain.catalogo.Autor
+import domain.catalogo.Livro
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.io.TempDir
+import repository.JsonFileStorage
+import repository.catalogo.AutorRepository
+import repository.catalogo.LivroRepository
+import java.nio.file.Path
 
 class AutorServicoTeste {
 
+    @TempDir
+    lateinit var diretorioTemporario: Path
+
+    private lateinit var armazenamento: JsonFileStorage
+    private lateinit var autorRepositorio: AutorRepository
+    private lateinit var livroRepositorio: LivroRepository
     private lateinit var autorServico: AutorServico
 
     @BeforeEach
     fun preparar() {
-        autorServico = AutorServico()
+        armazenamento = JsonFileStorage(diretorioTemporario)
+
+        autorRepositorio = AutorRepository(armazenamento)
+        livroRepositorio = LivroRepository(armazenamento)
+
+        autorServico = AutorServico(
+            autorRepositorio,
+            livroRepositorio
+        )
     }
 
     private fun criarAutor(
@@ -26,11 +46,22 @@ class AutorServicoTeste {
         )
     }
 
+    private fun criarLivroAssociado() {
+        livroRepositorio.guardarLivros(
+            listOf(
+                Livro(
+                    livroId = 1L,
+                    titulo = "Os Maias",
+                    generoId = 1L,
+                    autorIds = listOf(1L)
+                )
+            )
+        )
+    }
+
     @Test
     fun testarAdicionarAutor() {
-        val resultado = autorServico.adicionarAutor(criarAutor())
-
-        assertTrue(resultado)
+        assertTrue(autorServico.adicionarAutor(criarAutor()))
         assertEquals(1, autorServico.listarAutores().size)
     }
 
@@ -83,9 +114,42 @@ class AutorServicoTeste {
     fun testarRemoverAutor() {
         autorServico.adicionarAutor(criarAutor())
 
-        val resultado = autorServico.removerAutor(1L)
-
-        assertTrue(resultado)
+        assertTrue(autorServico.removerAutor(1L))
         assertEquals(0, autorServico.listarAutores().size)
+    }
+
+    @Test
+    fun testarRecuperarAutoresAposRecriarServico() {
+        autorServico.adicionarAutor(criarAutor())
+
+        val novoServico = AutorServico(
+            autorRepositorio,
+            livroRepositorio
+        )
+
+        assertEquals(1, novoServico.listarAutores().size)
+        assertEquals("Eça de Queirós", novoServico.listarAutores()[0].nome)
+    }
+
+    @Test
+    fun testarGuardarRemocaoDeAutor() {
+        autorServico.adicionarAutor(criarAutor())
+        autorServico.removerAutor(1L)
+
+        val novoServico = AutorServico(
+            autorRepositorio,
+            livroRepositorio
+        )
+
+        assertEquals(0, novoServico.listarAutores().size)
+    }
+
+    @Test
+    fun testarImpedirRemocaoDeAutorAssociadoAUmLivro() {
+        autorServico.adicionarAutor(criarAutor())
+        criarLivroAssociado()
+
+        assertFalse(autorServico.removerAutor(1L))
+        assertNotNull(autorServico.pesquisarPorId(1L))
     }
 }

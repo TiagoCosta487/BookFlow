@@ -1,19 +1,36 @@
+
 package service.catalogo
 
-
-
 import domain.catalogo.Livro
+import repository.catalogo.AutorRepository
+import repository.catalogo.GeneroLiterarioRepository
+import repository.catalogo.LivroRepository
 
-class LivroServico {
+class LivroServico(
+    private val livroRepository: LivroRepository = LivroRepository(),
+    private val autorRepository: AutorRepository = AutorRepository(),
+    private val generoRepository: GeneroLiterarioRepository =
+        GeneroLiterarioRepository()
+) {
 
-    private val livros = mutableListOf<Livro>()
+    private val livros = livroRepository.carregarLivros().toMutableList()
 
     fun adicionarLivro(livro: Livro): Boolean {
         if (livros.any { it.livroId == livro.livroId }) {
             return false
         }
 
+        if (!generoRepository.existe(livro.generoId)) {
+            return false
+        }
+
+        if (livro.autorIds.any { !autorRepository.existe(it) }) {
+            return false
+        }
+
         livros.add(livro)
+        livroRepository.guardarLivros(livros)
+
         return true
     }
 
@@ -35,6 +52,8 @@ class LivroServico {
         val livro = livros.find { it.livroId == livroId } ?: return false
 
         livro.desativar()
+        livroRepository.guardarLivros(livros)
+
         return true
     }
 
@@ -42,6 +61,8 @@ class LivroServico {
         val livro = livros.find { it.livroId == livroId } ?: return false
 
         livro.ativar()
+        livroRepository.guardarLivros(livros)
+
         return true
     }
 }
